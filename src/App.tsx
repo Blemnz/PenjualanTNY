@@ -272,8 +272,7 @@ export default function App() {
       lines.push('Penjualan');
       lines.push(formatItemLine(item.qty, item.harga));
       if ((item.retur || 0) > 0) {
-        lines.push('Retur');
-        lines.push(formatItemLine(item.retur || 0, item.harga));
+        lines.push(`Retur: ${item.retur} pcs`);
       }
     });
 
@@ -372,10 +371,7 @@ export default function App() {
       y += 31;
       if ((item.retur || 0) > 0) {
         ctx.font = '16px Arial';
-        const returnLine = `Retur: ${item.retur} x ${formatNum(item.harga || 0)}`;
-        const returnValue = `-${formatNum((item.retur || 0) * (item.harga || 0))}`;
-        ctx.fillText(returnLine, padding, y);
-        ctx.fillText(returnValue, width - padding - ctx.measureText(returnValue).width, y);
+        ctx.fillText(`Retur: ${item.retur} pcs`, padding, y);
         y += 31;
       }
     });
@@ -775,7 +771,7 @@ export default function App() {
                       <div className="pmeta">
                         Penjualan: {item.qty} x {rupiah(item.harga)}
                       </div>
-                      {(item.retur || 0) > 0 && <div className="pmeta">Retur: {item.retur} x {rupiah(item.harga)}</div>}
+                      {(item.retur || 0) > 0 && <div className="pmeta">Retur: {item.retur} pcs</div>}
                     </div>
                     <div className="psub">{rupiah((item.qty - (item.retur || 0)) * item.harga)}</div>
                     <button className="del" onClick={() => removeItem(idx)}>✕</button>
