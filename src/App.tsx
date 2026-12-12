@@ -435,7 +435,7 @@ export default function App() {
   const addItem = () => {
     const name = fName.trim();
     const harga = parseFloat(fHarga);
-    const qty = parseInt(fQty, 10);
+    const qty = fQty.trim() === '' ? 0 : parseInt(fQty, 10);
     const retur = parseInt(fRetur, 10);
 
     if (!name) {
@@ -448,13 +448,22 @@ export default function App() {
       hargaInputRef.current?.focus();
       return;
     }
-    if (isNaN(qty) || qty <= 0) {
-      showToast('Qty harus lebih dari 0');
+    if (isNaN(qty) || qty < 0) {
+      showToast('Qty tidak boleh kurang dari 0');
       qtyInputRef.current?.focus();
       return;
     }
-    if (isNaN(retur) || retur < 0 || retur > qty) {
-      showToast('Retur harus antara 0 dan Qty');
+    if (isNaN(retur) || retur < 0) {
+      showToast('Retur tidak boleh kurang dari 0');
+      return;
+    }
+    if (qty === 0 && retur === 0) {
+      showToast('Isi Qty atau Retur terlebih dahulu');
+      qtyInputRef.current?.focus();
+      return;
+    }
+    if (qty > 0 && retur > qty) {
+      showToast('Retur tidak boleh melebihi Qty');
       return;
     }
 
