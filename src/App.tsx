@@ -69,9 +69,9 @@ function safeSet<T>(key: string, val: T): void {
 }
 
 const SALES_BY_DEPOT: Record<string, string[]> = {
-  MDJ: ['Sukmara', 'Gugum', 'Asep Aten', 'Amir', 'Fauziah', 'Jafar', 'Cahya', 'Wisnu', 'Dimas', 'Sugiana', 'Kelvin', 'Ryan'],
+  MDJ: ['Sukmara', 'Asep Aten', 'Amir', 'Fauziah', 'Jafar', 'Cahya', 'Wisnu', 'Dimas', 'Ahmad', 'Frantinus', 'Ruswandi', 'Rita'],
   AK: ['Anwar', 'Asep.R', 'Gilang', 'Budi', 'Naufal', 'Dede', 'Rian', 'Yayan', 'Dendi', 'Febi', 'Irfan', 'Galih', 'Ridho', 'Agung', 'Gigih', 'Hafidzul'],
-  KOPO: ['Ardiana', 'Albab', 'Riykan', 'Ahmad', 'Febi', 'Zaldi'],
+  KOPO: ['Oci', 'Marlina', 'Riykan', 'Pendi', 'Supi', 'Dicky', 'Rafli', 'Albab'],
 };
 
 const getSalesForDepot = (depotName: string): string[] => {
@@ -88,6 +88,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   { name: 'Strawberry Cake', namaCn: '草莓派', harga: 1700 },
   { name: 'Cake Coklat', namaCn: '巧克力派', harga: 2500 },
   { name: 'Go Pie Strawberry Cake', namaCn: '草莓流心派', harga: 2500 },
+  { name: 'GO Pie CHEESE CAKE', namaCn: '芝士流心巧克力派', harga: 2600 },
   { name: 'Sachima', namaCn: '沙琪玛', harga: 1700 },
   { name: 'Shaqima Brown Sugar', namaCn: '黑糖沙琪玛', harga: 1700 },
   { name: 'Go-Bread Rasa Coklat', namaCn: '巧克力面包', harga: 2600 },
@@ -181,7 +182,7 @@ export default function App() {
       return 'Jl. Rancaekek Majalaya, Solokanjeruk, Kec. Solokanjeruk, Kabupaten Bandung, Jawa Barat 40376';
     }
     if (normalized.includes('KOPO')) {
-      return 'Jl. Sadang Sari, Margahayu Tengah, Kec. Margahayu, Kabupaten Bandung, Jawa Barat 40225';
+      return 'Komplek Taman Kopo Blk. A4 No.23, Pangauban, Katapang, Kabupaten Bandung, Jawa Barat 40921';
     }
     return settings.addr || '';
   };
