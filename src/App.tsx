@@ -373,7 +373,7 @@ export default function App() {
       if ((item.retur || 0) > 0) {
         ctx.font = '16px Arial';
         const returnLine = `Retur: ${item.retur} x ${formatNum(item.harga || 0)}`;
-        const returnValue = `-${formatNum(item.retur * (item.harga || 0))}`;
+        const returnValue = `-${formatNum((item.retur || 0) * (item.harga || 0))}`;
         ctx.fillText(returnLine, padding, y);
         ctx.fillText(returnValue, width - padding - ctx.measureText(returnValue).width, y);
         y += 31;
