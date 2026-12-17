@@ -99,8 +99,8 @@ const DEFAULT_PRODUCTS: Product[] = [
   { name: 'Jeli Stroberi', namaCn: '草莓味吸吸果冻', harga: 2500 },
   { name: 'Jeli Mangga', namaCn: '芒果味吸吸果冻', harga: 2500 },
   { name: 'Jelly Milk Tea', namaCn: '奶茶味吸吸果冻', harga: 2500 },
-  { name: 'Crispy Rice Rasa Pedas', harga: 2100 },
-  { name: 'Crispy Rice Rasa Ayam Pedas', harga: 2100 }
+  { name: 'Crispy Rice Rasa Pedas', harga: 1000 },
+  { name: 'Crispy Rice Rasa Ayam Pedas', harga: 1000 }
 ];
 
 export default function App() {
