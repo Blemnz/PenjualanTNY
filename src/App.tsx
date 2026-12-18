@@ -490,7 +490,7 @@ export default function App() {
   };
 
   const cartTotal = () => {
-    return cart.reduce((s, item) => s + (item.qty > 0 ? item.harga * (item.qty - (item.retur || 0)) : 0), 0);
+    return cart.reduce((s, item) => s + item.harga * item.qty, 0);
   };
 
 
@@ -784,7 +784,7 @@ export default function App() {
                       {item.qty > 0 && <div className="pmeta">Penjualan: {item.qty} x {rupiah(item.harga)}</div>}
                       {(item.retur || 0) > 0 && <div className="pmeta">Retur: {item.retur} pcs</div>}
                     </div>
-                    {item.qty > 0 && <div className="psub">{rupiah((item.qty - (item.retur || 0)) * item.harga)}</div>}
+                    {item.qty > 0 && <div className="psub">{rupiah(item.qty * item.harga)}</div>}
                     <button className="del" onClick={() => removeItem(idx)}>✕</button>
                   </div>
                 ))
@@ -900,7 +900,7 @@ export default function App() {
         <div className="stickybar">
           <div className="stickybar-inner">
             <div className="total-block">
-              <div className="lbl">Total penjualan setelah retur</div>
+              <div className="lbl">Total penjualan</div>
               <div className="val">{rupiah(cartTotal())}</div>
             </div>
             <button
