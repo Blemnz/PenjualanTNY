@@ -6,6 +6,7 @@ interface CartItem {
   namaCn?: string;
   harga: number;
   qty: number;
+  retur?: number;
 }
 
 interface Product {
@@ -69,9 +70,9 @@ function safeSet<T>(key: string, val: T): void {
 }
 
 const SALES_BY_DEPOT: Record<string, string[]> = {
-  MDJ: ['Sukmara', 'Gugum', 'Asep Aten', 'Amir', 'Fauziah', 'Jafar', 'Cahya', 'Wisnu', 'Dimas', 'Sugiana', 'Kelvin', 'Ryan'],
+  MDJ: ['Sukmara', 'Asep Aten', 'Amir', 'Fauziah', 'Jafar', 'Cahya', 'Wisnu', 'Dimas', 'Ahmad', 'Frantinus', 'Ruswandi', 'Rita'],
   AK: ['Anwar', 'Asep.R', 'Gilang', 'Budi', 'Naufal', 'Dede', 'Rian', 'Yayan', 'Dendi', 'Febi', 'Irfan', 'Galih', 'Ridho', 'Agung', 'Gigih', 'Hafidzul'],
-  KOPO: ['Ardiana', 'Albab', 'Riykan', 'Ahmad', 'Febi', 'Zaldi'],
+  KOPO: ['Oci', 'Marlina', 'Riykan', 'Pendi', 'Supi', 'Dicky', 'Rafli', 'Albab'],
 };
 
 const getSalesForDepot = (depotName: string): string[] => {
@@ -88,6 +89,7 @@ const DEFAULT_PRODUCTS: Product[] = [
   { name: 'Strawberry Cake', namaCn: '草莓派', harga: 1700 },
   { name: 'Cake Coklat', namaCn: '巧克力派', harga: 2500 },
   { name: 'Go Pie Strawberry Cake', namaCn: '草莓流心派', harga: 2500 },
+  { name: 'GO Pie CHEESE CAKE', namaCn: '芝士流心巧克力派', harga: 2600 },
   { name: 'Sachima', namaCn: '沙琪玛', harga: 1700 },
   { name: 'Shaqima Brown Sugar', namaCn: '黑糖沙琪玛', harga: 1700 },
   { name: 'Go-Bread Rasa Coklat', namaCn: '巧克力面包', harga: 2600 },
@@ -97,8 +99,8 @@ const DEFAULT_PRODUCTS: Product[] = [
   { name: 'Jeli Stroberi', namaCn: '草莓味吸吸果冻', harga: 2500 },
   { name: 'Jeli Mangga', namaCn: '芒果味吸吸果冻', harga: 2500 },
   { name: 'Jelly Milk Tea', namaCn: '奶茶味吸吸果冻', harga: 2500 },
-  { name: 'Crispy Rice Rasa Pedas', harga: 2100 },
-  { name: 'Crispy Rice Rasa Ayam Pedas', harga: 2100 }
+  { name: 'Crispy Rice Rasa Pedas', harga: 1000 },
+  { name: 'Crispy Rice Rasa Ayam Pedas', harga: 1000 }
 ];
 
 export default function App() {
@@ -115,6 +117,7 @@ export default function App() {
   const [fName, setFName] = useState('');
   const [fHarga, setFHarga] = useState('');
   const [fQty, setFQty] = useState('0');
+  const [fRetur, setFRetur] = useState('0');
   const [fToko, setFToko] = useState('');
   const [fIdToko, setFIdToko] = useState('');
   const [fSales, setFSales] = useState('');
@@ -181,7 +184,7 @@ export default function App() {
       return 'Jl. Rancaekek Majalaya, Solokanjeruk, Kec. Solokanjeruk, Kabupaten Bandung, Jawa Barat 40376';
     }
     if (normalized.includes('KOPO')) {
-      return 'Jl. Sadang Sari, Margahayu Tengah, Kec. Margahayu, Kabupaten Bandung, Jawa Barat 40225';
+      return 'Komplek Taman Kopo Blk. A4 No.23, Pangauban, Katapang, Kabupaten Bandung, Jawa Barat 40921';
     }
     return settings.addr || '';
   };
@@ -266,7 +269,13 @@ export default function App() {
       const displayName = item.namaCn ? `${item.namaCn} ${item.name}` : (item.name || '-');
       const itemLines = wrapTextForPrinter(displayName, 32);
       itemLines.forEach((l) => lines.push(l));
-      lines.push(formatItemLine(item.qty, item.harga));
+      if (item.qty > 0) {
+        lines.push('Penjualan');
+        lines.push(formatItemLine(item.qty, item.harga));
+      }
+      if ((item.retur || 0) > 0) {
+        lines.push(`Retur: ${item.retur} pcs`);
+      }
     });
 
     lines.push('--------------------------------');
@@ -316,7 +325,7 @@ export default function App() {
       const displayName = item.namaCn ? `${item.namaCn} ${item.name}` : (item.name || '-');
       return wrapText(displayName, contentWidth, '17px Arial');
     });
-    const itemHeight = itemNames.reduce((total, lines) => total + lines.length * lineHeight + 31, 0);
+    const itemHeight = notaData.items.reduce((total, item, index) => total + itemNames[index].length * lineHeight + (item.qty > 0 ? 31 : 0) + ((item.retur || 0) > 0 ? 31 : 0), 0);
     const height = 32 + 30 + addressLines.length * 20 + 27 + 14 + 20 + 5 * lineHeight + 16 + itemHeight + 18 + 34 + 18 + 24 + 24 + 32;
     canvas.width = width * scale;
     canvas.height = height * scale;
@@ -356,12 +365,19 @@ export default function App() {
     notaData.items.forEach((item, index) => {
       ctx.font = 'bold 17px Arial';
       itemNames[index].forEach((line) => { ctx.fillText(line, padding, y); y += lineHeight; });
-      ctx.font = '16px Arial';
-      const quantity = `${item.qty || 0} x ${formatNum(item.harga || 0)}`;
-      const subtotal = formatNum((item.qty || 0) * (item.harga || 0));
-      ctx.fillText(quantity, padding, y);
-      ctx.fillText(subtotal, width - padding - ctx.measureText(subtotal).width, y);
-      y += 31;
+      if (item.qty > 0) {
+        ctx.font = '16px Arial';
+        const quantity = `${item.qty} x ${formatNum(item.harga || 0)}`;
+        const subtotal = formatNum(item.qty * (item.harga || 0));
+        ctx.fillText(`Penjualan: ${quantity}`, padding, y);
+        ctx.fillText(subtotal, width - padding - ctx.measureText(subtotal).width, y);
+        y += 31;
+      }
+      if ((item.retur || 0) > 0) {
+        ctx.font = '16px Arial';
+        ctx.fillText(`Retur: ${item.retur} pcs`, padding, y);
+        y += 31;
+      }
     });
     divider();
     ctx.font = 'bold 19px Arial';
@@ -423,7 +439,8 @@ export default function App() {
   const addItem = () => {
     const name = fName.trim();
     const harga = parseFloat(fHarga);
-    const qty = parseInt(fQty, 10);
+    const qty = fQty.trim() === '' ? 0 : parseInt(fQty, 10);
+    const retur = parseInt(fRetur, 10);
 
     if (!name) {
       showToast('Nama produk belum diisi');
@@ -435,21 +452,35 @@ export default function App() {
       hargaInputRef.current?.focus();
       return;
     }
-    if (isNaN(qty) || qty <= 0) {
-      showToast('Qty harus lebih dari 0');
+    if (isNaN(qty) || qty < 0) {
+      showToast('Qty tidak boleh kurang dari 0');
       qtyInputRef.current?.focus();
+      return;
+    }
+    if (isNaN(retur) || retur < 0) {
+      showToast('Retur tidak boleh kurang dari 0');
+      return;
+    }
+    if (qty === 0 && retur === 0) {
+      showToast('Isi Qty atau Retur terlebih dahulu');
+      qtyInputRef.current?.focus();
+      return;
+    }
+    if (qty > 0 && retur > qty) {
+      showToast('Retur tidak boleh melebihi Qty');
       return;
     }
 
     // Add to cart
     const matchedProduct = DEFAULT_PRODUCTS.find((p) => p.name.toLowerCase() === name.toLowerCase());
     const namaCn = matchedProduct?.namaCn;
-    setCart((prev) => [...prev, { name, namaCn, harga, qty }]);
+    setCart((prev) => [...prev, { name, namaCn, harga, qty, retur }]);
 
     // Clear inputs and refocus
     setFName('');
     setFHarga('');
     setFQty('0');
+    setFRetur('0');
     showToast('Item ditambahkan');
     nameInputRef.current?.focus();
   };
@@ -459,7 +490,7 @@ export default function App() {
   };
 
   const cartTotal = () => {
-    return cart.reduce((s, item) => s + item.harga * item.qty, 0);
+    return cart.reduce((s, item) => s + (item.qty > 0 ? item.harga * (item.qty - (item.retur || 0)) : 0), 0);
   };
 
 
@@ -627,6 +658,7 @@ export default function App() {
     setFSales('');
     setFSalesCustom('');
     setFQty('0');
+    setFRetur('0');
     setNotaData(null);
     setScreen('input');
   };
@@ -712,6 +744,17 @@ export default function App() {
                 </div>
               </div>
             </div>
+            <div className="field">
+              <label>Retur</label>
+              <input
+                type="number"
+                value={fRetur}
+                onChange={(e) => setFRetur(e.target.value)}
+                min="0"
+                inputMode="numeric"
+                placeholder="0"
+              />
+            </div>
             <button className="btn btn-primary" onClick={addItem}>
               + Tambah ke Nota
             </button>
@@ -738,11 +781,10 @@ export default function App() {
                   <div key={idx} className="cart-item">
                     <div className="info">
                       <div className="pname">{item.namaCn ? `${item.namaCn} ${item.name}` : item.name}</div>
-                      <div className="pmeta">
-                        {item.qty} x {rupiah(item.harga)}
-                      </div>
+                      {item.qty > 0 && <div className="pmeta">Penjualan: {item.qty} x {rupiah(item.harga)}</div>}
+                      {(item.retur || 0) > 0 && <div className="pmeta">Retur: {item.retur} pcs</div>}
                     </div>
-                    <div className="psub">{rupiah(item.qty * item.harga)}</div>
+                    {item.qty > 0 && <div className="psub">{rupiah((item.qty - (item.retur || 0)) * item.harga)}</div>}
                     <button className="del" onClick={() => removeItem(idx)}>✕</button>
                   </div>
                 ))
@@ -858,7 +900,7 @@ export default function App() {
         <div className="stickybar">
           <div className="stickybar-inner">
             <div className="total-block">
-              <div className="lbl">Total</div>
+              <div className="lbl">Total penjualan setelah retur</div>
               <div className="val">{rupiah(cartTotal())}</div>
             </div>
             <button
